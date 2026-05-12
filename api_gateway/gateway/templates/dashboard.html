@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIPEQ — Sistema de Monitoramento Científico</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+      color: #333;
+    }
+
+    /* ---- Navbar ---- */
+    nav {
+      background: #1a3a5c;
+      color: #fff;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+    nav .brand { font-size: 1.2rem; font-weight: 700; letter-spacing: .5px; }
+    nav .brand span { color: #f0a500; }
+    nav .user-info { font-size: .85rem; opacity: .85; }
+    nav a { color: #cde; text-decoration: none; margin-left: 1rem; font-size: .85rem; }
+    nav a:hover { color: #fff; }
+
+    /* ---- Layout ---- */
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    h1 { font-size: 1.5rem; color: #1a3a5c; margin-bottom: 1.5rem; }
+    h2 { font-size: 1.15rem; color: #1a3a5c; margin-bottom: 1rem; }
+
+    /* ---- Cards de indicadores ---- */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,.08);
+      border-left: 5px solid #1a3a5c;
+    }
+    .card.verde  { border-left-color: #27ae60; }
+    .card.laranja { border-left-color: #e67e22; }
+    .card.roxo   { border-left-color: #8e44ad; }
+    .card.azul   { border-left-color: #2980b9; }
+    .card .valor { font-size: 2rem; font-weight: 700; color: #1a3a5c; }
+    .card .label { font-size: .8rem; color: #666; margin-top: .25rem; }
+
+    /* ---- Seção de gráficos ---- */
+    .graficos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .grafico-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.2rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    }
+    .grafico-card img { width: 100%; height: auto; }
+
+    /* ---- Tabelas ---- */
+    .tabela-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,.08);
+      margin-bottom: 2rem;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th {
+      background: #1a3a5c;
+      color: #fff;
+      padding: .7rem 1rem;
+      text-align: left;
+    }
+    td { padding: .6rem 1rem; border-bottom: 1px solid #eee; }
+    tr:hover td { background: #f7f9fc; }
+
+    /* ---- Badge de status ---- */
+    .badge {
+      display: inline-block;
+      padding: .2rem .6rem;
+      border-radius: 12px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+    .badge-ativo   { background: #d4edda; color: #155724; }
+    .badge-dipeq   { background: #cce5ff; color: #004085; }
+    .badge-coord   { background: #fff3cd; color: #856404; }
+
+    /* ---- Footer ---- */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: .8rem;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">IFRN · <span>DIPEQ</span> — Monitoramento Científico</div>
+  <div>
+    <span class="user-info">
+      {{ request.user.get_full_name|default:request.user.username }}
+      {% if perfil == 'dipeq' %}
+        <span class="badge badge-dipeq">DIPEQ</span>
+      {% else %}
+        <span class="badge badge-coord">Coordenador</span>
+      {% endif %}
+    </span>
+    <a href="{% url 'logout' %}">Sair</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  {% if perfil == 'dipeq' %}
+  <!-- ======================================================= -->
+  <!-- VISÃO DIPEQ                                              -->
+  <!-- ======================================================= -->
+  <h1>Dashboard Global — DIPEQ</h1>
+
+  <div class="cards">
+    <div class="card azul">
+      <div class="valor">{{ total_docentes }}</div>
+      <div class="label">Docentes Ativos</div>
+    </div>
+    <div class="card verde">
+      <div class="valor">{{ total_producoes }}</div>
+      <div class="label">Produções Científicas</div>
+    </div>
+    <div class="card laranja">
+      <div class="valor">{{ total_projetos }}</div>
+      <div class="label">Projetos Cadastrados</div>
+    </div>
+    <div class="card roxo">
+      <div class="valor">{{ projetos_ativos }}</div>
+      <div class="label">Projetos Ativos</div>
+    </div>
+    <div class="card">
+      <div class="valor">R$ {{ valor_total|floatformat:0 }}</div>
+      <div class="label">Total Financiado</div>
+    </div>
+  </div>
+
+  <!-- Gráficos -->
+  <div class="graficos">
+    {% if grafico_tipos %}
+    <div class="grafico-card">
+      <h2>Produções por Tipo</h2>
+      <img src="data:image/png;base64,{{ grafico_tipos }}" alt="Produções por tipo" />
+    </div>
+    {% endif %}
+
+    {% if grafico_qualis %}
+    <div class="grafico-card">
+      <h2>Distribuição Qualis</h2>
+      <img src="data:image/png;base64,{{ grafico_qualis }}" alt="Distribuição Qualis" />
+    </div>
+    {% endif %}
+
+    {% if grafico_ano %}
+    <div class="grafico-card">
+      <h2>Produções por Ano</h2>
+      <img src="data:image/png;base64,{{ grafico_ano }}" alt="Produções por ano" />
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Tabela de programas -->
+  <div class="tabela-card">
+    <h2>Programas de Pós-Graduação</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Sigla</th>
+          <th>Nome</th>
+          <th>Docentes Ativos</th>
+          <th>Produções</th>
+          <th>Projetos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prog in programas %}
+        <tr>
+          <td><strong>{{ prog.sigla }}</strong></td>
+          <td>{{ prog.nome }}</td>
+          <td>{{ prog.total_docentes }}</td>
+          <td>{{ prog.total_producoes }}</td>
+          <td>{{ prog.total_projetos }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;color:#999">Nenhum programa cadastrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <!-- ======================================================= -->
+  <!-- VISÃO COORDENADOR                                        -->
+  <!-- ======================================================= -->
+  <h1>Dashboard — {{ programa.sigla }}: {{ programa.nome }}</h1>
+
+  <div class="cards">
+    <div class="card azul">
+      <div class="valor">{{ docentes.count }}</div>
+      <div class="label">Docentes no Programa</div>
+    </div>
+    <div class="card verde">
+      <div class="valor">{{ total_producoes }}</div>
+      <div class="label">Produções Científicas</div>
+    </div>
+    <div class="card laranja">
+      <div class="valor">{{ total_projetos }}</div>
+      <div class="label">Projetos Cadastrados</div>
+    </div>
+    <div class="card roxo">
+      <div class="valor">{{ projetos_ativos }}</div>
+      <div class="label">Projetos Ativos</div>
+    </div>
+  </div>
+
+  {% if grafico_docentes %}
+  <div class="graficos">
+    <div class="grafico-card">
+      <h2>Produções por Docente</h2>
+      <img src="data:image/png;base64,{{ grafico_docentes }}" alt="Produções por docente" />
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Tabela de docentes -->
+  <div class="tabela-card">
+    <h2>Docentes do Programa</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Formação</th>
+          <th>Produções</th>
+          <th>Projetos</th>
+          <th>Última Sincronização</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for docente in docentes %}
+        <tr>
+          <td><strong>{{ docente.nome }}</strong></td>
+          <td>{{ docente.formacao }}</td>
+          <td>{{ docente.total_producoes }}</td>
+          <td>{{ docente.total_projetos }}</td>
+          <td>{{ docente.ultima_sincronizacao|date:"d/m/Y H:i"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;color:#999">Nenhum docente vinculado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% endif %}
+
+</div>
+
+<footer>
+  Sistema de Monitoramento de Produção Científica — CNAT/IFRN · DIPEQ
+</footer>
+
+</body>
+</html>
