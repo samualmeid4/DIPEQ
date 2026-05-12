@@ -61,6 +61,8 @@ Estagio DIPEQ/
 
 ```bash
 pip install django djangorestframework psycopg2-binary requests pandas matplotlib
+    ou
+pip install -r requirements.txt
 ```
 
 ### 2. Configurar o PostgreSQL (apenas api_gateway)
